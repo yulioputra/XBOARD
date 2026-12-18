@@ -1,6 +1,6 @@
 // Service worker: membuat papan tulis bisa dibuka tanpa internet.
 // Setiap kali kamu mengubah file, naikkan angka versi ini (v1 -> v2) supaya pengguna mendapat pembaruan.
-const CACHE = "papan-tulis-v1";
+const CACHE = "papan-tulis-v2";
 const FILES = ["./", "./index.html", "./manifest.json",
   "./icons/logo.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png",
   "./icons/apple-touch-icon.png", "./icons/favicon-32.png", "./icons/favicon-48.png"];
