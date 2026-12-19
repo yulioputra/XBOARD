@@ -170,19 +170,12 @@ input[type=range]{flex:1;min-width:140px;height:28px;accent-color:var(--deep)}
 .irz,.idel,.imv{transform:scale(var(--iz))}
 
 /* tombol pengaturan cepat */
-#qb{position:absolute;top:12px;width:36px;height:36px;border-radius:50%;background:var(--paper);color:var(--deep);
-  box-shadow:0 3px 10px rgba(0,0,0,.35),0 0 0 1px var(--line);display:grid;place-items:center;
-  transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .2s,background-color .2s,color .2s}
-#qb .ic{width:18px;height:18px}
-#qb:active{transform:scale(.9)}
-#qb.on{background:var(--deep);color:#fff}
-#dock:not(.R) #qb{left:67px}#dock.R #qb{right:67px}
-#dock.mopen #qb{opacity:0;pointer-events:none;transform:scale(.4)}
 #quick{position:absolute;max-height:calc(100vh - 16px);overflow:auto;width:min(290px,calc(100vw - 150px));padding:12px 14px 14px;background:var(--paper);color:var(--ink);border-radius:16px;
   box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 1px var(--line);visibility:hidden;opacity:0;transform:scale(.88);pointer-events:none;
   transition:opacity .16s,transform .22s cubic-bezier(.4,0,.8,.6),visibility 0s .22s}
 #quick.open{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition:opacity .2s,transform .34s cubic-bezier(.34,1.4,.64,1),visibility 0s}
-#dock:not(.R) #quick{left:114px;transform-origin:-8px 30px}#dock.R #quick{right:114px;transform-origin:calc(100% + 8px) 30px}
+#dock:not(.R) #quick{left:70px;transform-origin:-40px 30px}#dock.R #quick{right:70px;transform-origin:calc(100% + 40px) 30px}
+@media (min-width:1400px){#dock:not(.R) #quick{left:88px}#dock.R #quick{right:88px}}
 #dock:not(.B) #quick{top:0}#dock.B #quick{bottom:0;transform-origin:inherit}
 .qh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .qh b{font-size:15px}.qm{font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50%}
@@ -400,7 +393,6 @@ input[type=range]{flex:1;min-width:140px;height:28px;accent-color:var(--deep)}
     <svg class="ic x"><use href="#i-x"/></svg>
     <span class="badge" id="badge"><svg class="ic"><use href="#i-pencil"/></svg></span>
   </button>
-  <button id="qb" aria-label="Pengaturan cepat"><svg class="ic"><use href="#i-set"/></svg></button>
   <div id="quick" role="dialog" aria-label="Pengaturan cepat">
     <div class="qh"><b id="qT">Pensil</b><span class="qm" id="qBoard"></span></div>
     <div id="qPen">
@@ -449,7 +441,7 @@ input[type=range]{flex:1;min-width:140px;height:28px;accent-color:var(--deep)}
 "use strict";
 var $=function(s){return document.querySelector(s)};
 var main=$("#main"),live=$("#live"),mctx=main.getContext("2d"),lctx=live.getContext("2d");
-var board=$("#board"),panel=$("#panel"),dock=$("#dock"),bub=$("#bubble"),menu=$("#menu"),quick=$("#quick"),qb=$("#qb");
+var board=$("#board"),panel=$("#panel"),dock=$("#dock"),bub=$("#bubble"),menu=$("#menu"),quick=$("#quick");
 var W=0,H=0,dpr=1,loading=true,view={z:1,x:0,y:0};
 function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 var NAMA={pensil:"Pensil",spidol:"Spidol",stabilo:"Stabilo",bentuk:"Bentuk",teks:"Teks",pilih:"Pilih dan geser gambar",hapus:"Penghapus",geser:"Geser papan"};
@@ -1122,14 +1114,15 @@ function setOpen(){
 }
 function closeMenu(){menu.classList.remove("open");setOpen();setTimeout(function(){if(!menu.classList.contains("open"))menu.classList.remove("shapes")},320)}
 function closePanel(){panel.classList.remove("open");$("#bSet").classList.remove("on")}
-function closeQuick(){quick.classList.remove("open");qb.classList.remove("on")}
+function closeQuick(){quick.classList.remove("open");if(!panel.classList.contains("open"))$("#bSet").classList.remove("on")}
 function closeAll(){closeMenu();closePanel();closeQuick()}
 function openPanel(){
   closeMenu();closeQuick();panel.classList.add("open");$("#bSet").classList.add("on");
   if(state.tool==="teks"||selTx)document.querySelector('[data-tab="teks"]').click();
 }
 $("#pClose").onclick=closePanel;
-$("#bSet").onclick=function(){if(panel.classList.contains("open"))closePanel();else openPanel()};
+function openQuick(){closePanel();fitQuick();quick.classList.add("open");$("#bSet").classList.add("on")}
+$("#bSet").onclick=function(){if(quick.classList.contains("open"))closeQuick();else openQuick()};
 function fitQuick(){
   quick.style.top="";quick.style.bottom="";
   var h=quick.offsetHeight,t=dock.getBoundingClientRect().top,off=0;
@@ -1137,12 +1130,7 @@ function fitQuick(){
   if(t+off<8)off=8-t;
   if(off!==0){quick.style.top=off+"px";quick.style.bottom="auto"}
 }
-qb.onclick=function(){
-  var o=!quick.classList.contains("open");
-  closePanel();
-  if(o)fitQuick();
-  quick.classList.toggle("open",o);qb.classList.toggle("on",o);
-};
+
 $("#qMore").onclick=openPanel;
 // setelah memilih sesuatu, menu otomatis menutup (kecuali Undo, Redo, dan Bentuk)
 menu.addEventListener("click",function(e){
