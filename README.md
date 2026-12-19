@@ -8,7 +8,10 @@ Bisa dipakai di HP (mode miring), tablet, smartboard, dan desktop. ©2026 Yulio
 - Zoom dan geser papan: cubit dua jari, tombol + / − di kanan bawah, roda mouse, atau alat Geser
 - Undo/Redo untuk semuanya: coretan, gambar, teks, dan latar
 - Banyak papan: buat, beri nama, pindah, duplikat, hapus. Tersimpan otomatis di perangkat (IndexedDB)
-- Bundaran kecil di samping logo = pengaturan cepat (warna, ukuran, opasitas, kehalusan)
+- Ketuk alat (Pensil, Spidol, Stabilo, Bentuk, Teks, Hapus): opsinya muncul di bawah menu (warna, ukuran, opasitas, kehalusan, font, dll). Ketuk opsi untuk mengaturnya, ketuk alat lagi untuk melipat
+- Tombol **Latar**: warna papan, pola (kosong/garis/kotak/titik), jarak pola
+- Tombol **Penunjuk**: aktifkan, lalu muncul kotak kecil di kanan bawah (zoom naik ke atasnya). Geser jari di kotak itu untuk menggerakkan penunjuk di papan, ketuk untuk menekankan. Pilih bentuk (panah, jari, lingkaran, titik laser, bidik), warna, ukuran, dan posisi kotak (kiri/kanan bawah, zoom ikut pindah)
+- Tombol **Pengaturan**: opasitas dan ukuran bundaran, input jari/pena, kursor, animasi, sensitivitas dan gerak halus penunjuk, mode kotak (Geser seperti touchpad, atau Miniatur layar untuk IFP), pasang aplikasi, reset
 - Tombol Unduh = simpan tampilan papan sebagai gambar PNG
 
 ## Isi paket
@@ -27,7 +30,7 @@ Kalau sudah terpasang sebagai aplikasi, layar otomatis penuh dan tulisan "Untuk 
 Pakai https://www.pwabuilder.com : tempel alamat website, **Package for stores → Android**, lalu unduh `.apk`.
 
 ## Memperbarui
-Setelah mengubah file, naikkan angka versi di `sw.js` (`xboard-v3` → `xboard-v4`) lalu upload ulang.
+Setelah mengubah file, naikkan angka versi di `sw.js` (`xboard-v6` → `xboard-v7`) lalu upload ulang.
 
 ## Mengganti logo
 Timpa file di `icons/` dengan nama yang sama: `logo.png`, `icon-192.png`, `icon-512.png`, `maskable-512.png`, `apple-touch-icon.png`, `favicon-32.png`, `favicon-48.png`.
