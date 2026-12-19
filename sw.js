@@ -1,6 +1,6 @@
-// Service worker: membuat papan tulis bisa dibuka tanpa internet.
-// Setiap kali kamu mengubah file, naikkan angka versi ini (v1 -> v2) supaya pengguna mendapat pembaruan.
-const CACHE = "papan-tulis-v2";
+// Service worker: membuat X BOARD bisa dibuka tanpa internet.
+// Setiap kali kamu mengubah file, naikkan angka versi ini (v3 -> v4) supaya pengguna mendapat pembaruan.
+const CACHE = "xboard-v3";
 const FILES = ["./", "./index.html", "./manifest.json",
   "./icons/logo.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png",
   "./icons/apple-touch-icon.png", "./icons/favicon-32.png", "./icons/favicon-48.png"];
@@ -15,13 +15,21 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  // Halaman utama: coba internet dulu supaya pembaruan langsung terpakai, cadangan dari cache.
+  if (e.request.mode === "navigate") {
+    e.respondWith(fetch(e.request).then(res => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); }
+      return res;
+    }).catch(() => caches.match("./index.html")));
+    return;
+  }
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => {
     const net = fetch(e.request).then(res => {
       if (res && res.ok && new URL(e.request.url).origin === location.origin) {
         const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy));
       }
       return res;
-    }).catch(() => hit || (e.request.mode === "navigate" ? caches.match("./index.html") : undefined));
+    }).catch(() => hit);
     return hit || net;
   }));
 });
