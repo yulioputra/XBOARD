@@ -1,6 +1,6 @@
 // Service worker: membuat X BOARD bisa dibuka tanpa internet.
 // Setiap kali kamu mengubah file, naikkan angka versi ini (v3 -> v4) supaya pengguna mendapat pembaruan.
-const CACHE = "xboard-v10";
+const CACHE = "xboard-v11";
 const FILES = ["./", "./index.html", "./manifest.json",
   "./icons/logo.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png",
   "./icons/apple-touch-icon.png", "./icons/favicon-32.png", "./icons/favicon-48.png"];
