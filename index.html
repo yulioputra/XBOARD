@@ -342,6 +342,20 @@ body.padmove #pad,body.padmove #zoom{transition:none}
 #menu:not(.tall) .pn.mc.show{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px}
 #menu:not(.tall) .pn.mc.show>.sub,#menu:not(.tall) .pn.mc.show>.wide,#menu:not(.tall) .pn.mc.show>.row{grid-column:1/-1}
 #menu:not(.tall) .pn.mc.show>.cr+.cr{margin-top:0}
+
+/* ===== kotak menu bisa dikecilkan: tarik garis di tepi menu, isinya bisa digeser ===== */
+#menu{max-height:min(var(--mh,99999px),calc((100dvh - 16px)/var(--uim,1)));scrollbar-width:thin;scrollbar-color:rgba(12,36,97,.28) transparent}
+#menu::-webkit-scrollbar{width:6px}#menu::-webkit-scrollbar-thumb{background:rgba(12,36,97,.28);border-radius:3px}
+#menu{scroll-padding-bottom:36px}
+#dock.B #menu{scroll-padding-top:36px;scroll-padding-bottom:0}
+#menuGrip{grid-column:1/-1;order:100;position:sticky;bottom:0;margin:6px -8px -8px;padding:0;height:28px;display:grid;place-items:center;z-index:3;
+  background:linear-gradient(to top,rgba(251,250,246,var(--mo,1)) 60%,rgba(251,250,246,0));touch-action:none;cursor:ns-resize;border-radius:0 0 18px 18px}
+#menuGrip i{display:block;width:48px;height:5px;border-radius:3px;background:rgba(12,36,97,.34);transition:background-color .2s,width .2s,transform .2s}
+#menuGrip:hover i{background:rgba(12,36,97,.6)}
+#menuGrip.drag i{background:var(--deep);width:64px;transform:scaleY(1.2)}
+#menu.capped #menuGrip{box-shadow:0 -8px 10px -8px rgba(0,0,0,.25)}
+#dock.B #menuGrip{order:-1;bottom:auto;top:0;margin:-8px -8px 6px;border-radius:18px 18px 0 0;background:linear-gradient(to bottom,rgba(251,250,246,var(--mo,1)) 60%,rgba(251,250,246,0))}
+#dock.B #menu.capped #menuGrip{box-shadow:0 8px 10px -8px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -486,9 +500,9 @@ body.padmove #pad,body.padmove #zoom{transition:none}
           <button class="chip on" data-pside="R">Kanan bawah</button>
         </div><p class="sub">Ini posisi awal di pojok bawah. Untuk meletakkan di mana saja, tahan tombol geser di samping atas kotak lalu seret. Kalau tidak ditahan, kotak tidak bergeser.</p></div>
         <div class="pn mc" data-pn="cBund">
-          <div class="cr"><p class="lb">Opasitas</p><div class="sl"><span class="bpv" aria-hidden="true"><i></i></span><input type="range" id="bOpa" min="20" max="100" value="100" aria-label="Opasitas bundaran"><span class="val" id="bOpaV">100%</span></div></div>
-          <div class="cr"><p class="lb">Ukuran</p><div class="sl"><input type="range" id="bSize" min="60" max="160" value="100" aria-label="Ukuran bundaran"><span class="val" id="bSizeV">100%</span></div></div>
-          <p class="sub">Contoh dan bundaran asli ikut berubah saat digeser. Saat menu ditutup, bundaran samar sebesar ini supaya tidak menutupi tulisan, dan jelas lagi saat menu dibuka.</p>
+          <div class="cr"><p class="lb">Opasitas</p><div class="sl"><span class="bpv" aria-hidden="true"><i></i></span><input type="range" id="bOpa" min="20" max="100" value="100" aria-label="Opasitas ikon"><span class="val" id="bOpaV">100%</span></div></div>
+          <div class="cr"><p class="lb">Ukuran</p><div class="sl"><input type="range" id="bSize" min="60" max="160" value="100" aria-label="Ukuran ikon"><span class="val" id="bSizeV">100%</span></div></div>
+          <p class="sub">Contoh dan ikon asli ikut berubah saat digeser. Saat menu ditutup, ikon samar sebesar ini supaya tidak menutupi tulisan, dan jelas lagi saat menu dibuka.</p>
         </div>
         <div class="pn mc" data-pn="cMenu">
           <div class="cr"><p class="lb">Opasitas</p><div class="sl"><input type="range" id="mOpa" min="35" max="100" value="100" aria-label="Opasitas menu"><span class="val" id="mOpaV">100%</span></div></div>
@@ -517,8 +531,8 @@ body.padmove #pad,body.padmove #zoom{transition:none}
           <div class="cr wide"><p class="lb">Tampilan dan gestur</p><div class="two">
             <button class="tg" data-k="cursor" role="switch" aria-checked="true">Kursor lingkaran<i></i></button>
             <button class="tg" data-k="anim" role="switch" aria-checked="true">Animasi<i></i></button>
-            <button class="tg" data-k="quad" role="switch" aria-checked="true">Ketuk 4× panggil bundaran<i></i></button>
-            <button class="tg" data-k="padFollow" role="switch" aria-checked="true">Kotak dan zoom ikut bundaran<i></i></button>
+            <button class="tg" data-k="quad" role="switch" aria-checked="true">Ketuk 4× panggil ikon<i></i></button>
+            <button class="tg" data-k="padFollow" role="switch" aria-checked="true">Kotak dan zoom ikut ikon<i></i></button>
           </div></div>
           <p class="sub">"Hanya pena": telapak tangan tidak ikut menulis, jari tetap bisa menggeser dan zoom.</p>
         </div>
@@ -541,6 +555,7 @@ body.padmove #pad,body.padmove #zoom{transition:none}
         </div>
       </div>
     </div>
+    <button id="menuGrip" data-keep aria-label="Tarik untuk mengubah tinggi menu. Ketuk untuk meringkas atau melebarkan" title="Tarik untuk mengubah tinggi menu"><i></i></button>
   </div>
   <button id="bubble" aria-label="Buka alat tulis" aria-expanded="false">
     <img class="logo" src="icons/logo.png" alt="" draggable="false">
@@ -589,17 +604,18 @@ body.padmove #pad,body.padmove #zoom{transition:none}
     <p class="sub" style="margin-top:4px">Ketuk judul untuk membuka penjelasannya.</p>
     <div id="hBody">
 <details class="hd" open><summary>1. Mulai cepat</summary><div class="hb">
-<ol><li>Ketuk <b>bundaran</b> (logo) untuk membuka menu. Tahan dan geser bundaran untuk memindahkannya.</li>
+<ol><li>Ketuk <b>ikon</b> (logo) untuk membuka menu. Tahan dan geser ikon untuk memindahkannya.</li>
 <li>Pilih alat, misalnya <b>Pensil</b>, lalu tulis di papan. Menu menutup sendiri begitu kamu mulai menulis.</li>
 <li>Papan <b>tersimpan otomatis</b> di perangkat. Tidak ada tombol simpan.</li></ol>
 <p>Kalau tidak sengaja salah, ketuk <b>Undo</b> di menu. Undo berlaku untuk coretan, gambar, teks, dan latar.</p></div></details>
 
-<details class="hd"><summary>2. Bundaran dan menu</summary><div class="hb">
-<ul><li><b>Ketuk</b> bundaran: buka atau tutup menu.</li>
-<li><b>Tahan lalu geser</b>: pindahkan bundaran ke mana saja. Posisinya diingat.</li>
-<li><b>Ketuk layar 4× cepat</b> di mana saja: bundaran otomatis meluncur ke titik itu, dan kotak penunjuk serta tombol zoom ikut pindah ke sisi yang sama. Cocok di layar besar supaya tidak perlu berjalan ke ujung layar. Kalau ada titik yang ikut tergambar, titik itu dihapus otomatis (Redo mengembalikannya). Bisa dimatikan di Pengaturan → Tampilan.</li>
-<li>Di layar besar menu dibuat sempit dan tinggi supaya semua tombol dekat bundaran, dengan alat yang paling sering dipakai di bagian paling dekat. Di HP menu melebar karena layarnya pendek.</li>
-<li>Opasitas dan ukuran bundaran, menu, dan kotak penunjuk diatur di <b>Pengaturan</b>.</li></ul></div></details>
+<details class="hd"><summary>2. Ikon dan menu</summary><div class="hb">
+<ul><li><b>Ketuk</b> ikon: buka atau tutup menu.</li>
+<li><b>Tahan lalu geser</b>: pindahkan ikon ke mana saja. Posisinya diingat.</li>
+<li><b>Ketuk layar 4× cepat</b> di mana saja: ikon otomatis meluncur ke titik itu, dan kotak penunjuk serta tombol zoom ikut pindah ke sisi yang sama. Cocok di layar besar supaya tidak perlu berjalan ke ujung layar. Kalau ada titik yang ikut tergambar, titik itu dihapus otomatis (Redo mengembalikannya). Bisa dimatikan di Pengaturan → Tampilan.</li>
+<li><b>Mengecilkan kotak menu:</b> tarik garis kecil di tepi menu (bawah, atau atas kalau ikon ada di bagian bawah layar). Isi yang tidak muat bisa digeser ke atas dan bawah. Ketuk garis itu sekali untuk meringkas, ketuk lagi untuk melebarkan.</li>
+<li>Di layar besar menu dibuat sempit dan tinggi supaya semua tombol dekat ikon, dengan alat yang paling sering dipakai di bagian paling dekat. Di HP menu melebar karena layarnya pendek.</li>
+<li>Opasitas dan ukuran ikon, menu, dan kotak penunjuk diatur di <b>Pengaturan</b>.</li></ul></div></details>
 
 <details class="hd"><summary>3. Alat tulis dan opsinya</summary><div class="hb">
 <ul><li><b>Pensil</b>: garis tipis dan halus.</li><li><b>Spidol</b>: garis tebal.</li><li><b>Stabilo</b>: garis lebar dan transparan untuk menyorot tulisan.</li>
@@ -637,20 +653,20 @@ body.padmove #pad,body.padmove #zoom{transition:none}
 
 <details class="hd"><summary>11. Penunjuk (seperti mouse)</summary><div class="hb">
 <p>Dipakai untuk menunjuk sesuatu di papan tanpa menulis.</p>
-<ol><li>Ketuk bundaran → <b>Penunjuk</b> → nyalakan <b>Aktif</b>.</li>
+<ol><li>Ketuk ikon → <b>Penunjuk</b> → nyalakan <b>Aktif</b>.</li>
 <li>Kotak penunjuk muncul di pojok bawah, dengan tombol zoom menempel di atasnya.</li>
 <li>Gerakkan penunjuk lewat bagian bawah kotak. Ketuk singkat untuk menekankan (penunjuk membesar sebentar).</li></ol>
-<p><b>Ganti bentuk cepat:</b> deretan ikon di bagian atas kotak (panah, jari, lingkaran, titik laser, bidik).</p>
+<p><b>Ganti bentuk cepat:</b> deretan tombol bentuk di bagian atas kotak (panah, jari, lingkaran, titik laser, bidik).</p>
 <p><b>Memindahkan kotak:</b> tahan tombol titik-titik di pojok kiri atas kotak lalu seret. Kalau tombolnya tidak ditahan, kotak tidak bergeser, jadi aman saat menggerakkan penunjuk. Tombol zoom ikut menempel di dekat kotak.</p>
 <p>Di menu Penunjuk kamu mengatur bentuk, warna, ukuran penunjuk, dan posisi awal kotak. Opasitas, ukuran, dan mode kotak ada di <b>Pengaturan → Kotak</b>. Sensitivitas dan gerak halus ada di <b>Pengaturan → Gerak</b>. Penunjuk tidak ikut tersimpan saat Unduh.</p></div></details>
 
 <details class="hd"><summary>12. Pengaturan</summary><div class="hb">
 <p>Ketuk <b>Pengaturan</b>, lalu pilih kelompok yang mau diatur. Semua yang diatur langsung terlihat hasilnya.</p>
-<ul><li><b>Bundaran</b>: opasitas (samar saat menu tertutup, ada contoh langsung) dan ukuran.</li>
+<ul><li><b>Ikon</b>: opasitas (samar saat menu tertutup, ada contoh langsung) dan ukuran.</li>
 <li><b>Menu</b>: opasitas (tembus pandang) dan ukuran menu.</li>
 <li><b>Kotak</b>: opasitas, ukuran (juga untuk tombol zoom), dan mode kotak (Geser seperti touchpad, atau Miniatur layar).</li>
 <li><b>Gerak</b>: sensitivitas dan gerak halus penunjuk.</li>
-<li><b>Umum</b>: input (jari dan pena, atau hanya pena), kursor lingkaran, animasi, ketuk 4× panggil bundaran, serta kotak dan zoom ikut bundaran.</li>
+<li><b>Umum</b>: input (jari dan pena, atau hanya pena), kursor lingkaran, animasi, ketuk 4× panggil ikon, serta kotak dan zoom ikut ikon.</li>
 <li><b>Cadangan</b>: lihat bagian 13. <b>Aplikasi</b>: nomor versi dan tombol pasang aplikasi.</li>
 <li><b>Zona bahaya</b>: Perbarui aplikasi dan Kembalikan pengaturan awal.</li></ul></div></details>
 
@@ -667,7 +683,7 @@ body.padmove #pad,body.padmove #zoom{transition:none}
 <details class="hd"><summary>15. Tips HP, tablet, dan IFP</summary><div class="hb">
 <ul><li><b>HP:</b> putar ke samping supaya papan lebih luas.</li>
 <li><b>Tablet atau layar dengan pena:</b> pilih Input "Hanya pena" supaya telapak tangan tidak ikut menulis.</li>
-<li><b>IFP / smartboard:</b> pakai mode kotak <b>Miniatur layar</b>, atur <b>ukuran menu dan kotak</b> di Pengaturan sesuai ukuran layar, dan manfaatkan ketuk 4× untuk memanggil bundaran, kotak, dan zoom ke tempat kamu berdiri. Pasang sebagai aplikasi supaya tampil penuh dan bisa jalan tanpa internet.</li></ul></div></details>
+<li><b>IFP / smartboard:</b> pakai mode kotak <b>Miniatur layar</b>, atur <b>ukuran menu dan kotak</b> di Pengaturan sesuai ukuran layar, dan manfaatkan ketuk 4× untuk memanggil ikon, kotak, dan zoom ke tempat kamu berdiri. Pasang sebagai aplikasi supaya tampil penuh dan bisa jalan tanpa internet.</li></ul></div></details>
 
 <details class="hd"><summary>16. Pintasan keyboard</summary><div class="hb">
 <ul><li><kbd>Ctrl</kbd>+<kbd>Z</kbd>: Undo. <kbd>Ctrl</kbd>+<kbd>Y</kbd> atau <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>: Redo.</li>
@@ -678,7 +694,7 @@ body.padmove #pad,body.padmove #zoom{transition:none}
 <ul><li><b>Tampilan tidak ikut update:</b> pakai Perbarui aplikasi (bagian 14).</li>
 <li><b>Situs tidak terbuka di WiFi tertentu:</b> coba ganti DNS perangkat ke 1.1.1.1 atau 8.8.8.8, atau buka lewat data seluler.</li>
 <li><b>Muncul "Papan belum tersimpan":</b> penyimpanan perangkat penuh. Cadangkan data lalu hapus papan yang tidak dipakai.</li>
-<li><b>Bundaran hilang:</b> mungkin terlalu samar. Ketuk 4× di layar untuk memanggilnya, lalu naikkan opasitasnya di Pengaturan.</li></ul></div></details>
+<li><b>Ikon hilang:</b> mungkin terlalu samar. Ketuk 4× di layar untuk memanggilnya, lalu naikkan opasitasnya di Pengaturan.</li></ul></div></details>
     </div>
     <p class="copy" style="margin:16px 0 0;text-align:center;font-size:11px;color:var(--mute)">X BOARD ©2026 Yulio</p>
   </div>
@@ -708,7 +724,7 @@ var NAMA={pensil:"Pensil",spidol:"Spidol",stabilo:"Stabilo",bentuk:"Bentuk",teks
 var SN={garis:"Garis",panah:"Panah",persegi:"Persegi",lingkaran:"Lingkaran",segitiga:"Segitiga",belah:"Belah ketupat",pentagon:"Segi lima",bintang:"Bintang"};
 var IKON={pensil:"i-pencil",spidol:"i-pen",stabilo:"i-hl",bentuk:"i-shapes",teks:"i-type",pilih:"i-pointer",hapus:"i-eraser",geser:"i-hand"};
 var PEN=["pensil","spidol","stabilo","bentuk","hapus"];
-var state={tool:"pensil",color:"#1b1b1b",bg:"#ffffff",pattern:"kosong",gap:32,smooth:30,shape:"persegi",fill:false,stylus:false,cursor:true,anim:true,bubOpa:100,bubSize:100,ptrOn:false,ptrShape:"panah",ptrColor:"#d7263d",ptrSize:100,ptrSens:100,ptrSmooth:50,ptrMode:(innerWidth>=1400?"mini":"geser"),padSide:"R",menuOpa:100,padK:100,padOpa:100,quad:true,uiScale:(innerWidth>=1400?120:100),padPos:null,padFollow:true,tx:{font:"sans",size:32,color:"#1b1b1b",b:false,i:false,u:false,al:"left",bgm:"none"},
+var state={tool:"pensil",color:"#1b1b1b",bg:"#ffffff",pattern:"kosong",gap:32,smooth:30,shape:"persegi",fill:false,stylus:false,cursor:true,anim:true,bubOpa:100,bubSize:100,ptrOn:false,ptrShape:"panah",ptrColor:"#d7263d",ptrSize:100,ptrSens:100,ptrSmooth:50,ptrMode:(innerWidth>=1400?"mini":"geser"),padSide:"R",menuOpa:100,padK:100,padOpa:100,quad:true,uiScale:(innerWidth>=1400?120:100),menuH:null,padPos:null,padFollow:true,tx:{font:"sans",size:32,color:"#1b1b1b",b:false,i:false,u:false,al:"left",bgm:"none"},
   cfg:{pensil:{size:3,opa:100},spidol:{size:8,opa:100},stabilo:{size:26,opa:40},bentuk:{size:4,opa:100},pilih:{size:4,opa:100},teks:{size:4,opa:100},hapus:{size:30,opa:100},geser:{size:4,opa:100}}};
 var DEF=JSON.stringify(state);
 var strokes=[],cur=null;
@@ -1326,7 +1342,7 @@ document.querySelectorAll("[data-bgm]").forEach(function(b){b.onclick=function()
 /* ---------- pengaturan tersimpan ---------- */
 var KEY="papanCfg";
 function save(){try{localStorage.setItem(KEY,JSON.stringify({color:state.color,bg:state.bg,pattern:state.pattern,gap:state.gap,smooth:state.smooth,
-  shape:state.shape,fill:state.fill,tx:state.tx,stylus:state.stylus,cursor:state.cursor,anim:state.anim,bubOpa:state.bubOpa,bubSize:state.bubSize,ptrShape:state.ptrShape,ptrColor:state.ptrColor,ptrSize:state.ptrSize,ptrSens:state.ptrSens,ptrSmooth:state.ptrSmooth,ptrMode:state.ptrMode,padSide:state.padSide,menuOpa:state.menuOpa,padK:state.padK,padOpa:state.padOpa,quad:state.quad,uiScale:state.uiScale,padPos:state.padPos,padFollow:state.padFollow,cfg:state.cfg}))}catch(_){}}
+  shape:state.shape,fill:state.fill,tx:state.tx,stylus:state.stylus,cursor:state.cursor,anim:state.anim,bubOpa:state.bubOpa,bubSize:state.bubSize,ptrShape:state.ptrShape,ptrColor:state.ptrColor,ptrSize:state.ptrSize,ptrSens:state.ptrSens,ptrSmooth:state.ptrSmooth,ptrMode:state.ptrMode,padSide:state.padSide,menuOpa:state.menuOpa,padK:state.padK,padOpa:state.padOpa,quad:state.quad,uiScale:state.uiScale,menuH:state.menuH,padPos:state.padPos,padFollow:state.padFollow,cfg:state.cfg}))}catch(_){}}
 function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(!d)return;
   for(var k in d)if(k!=="cfg"&&k in state)state[k]=d[k];
   if(d.cfg)for(var t in d.cfg)if(state.cfg[t])state.cfg[t]=d.cfg[t];
@@ -1348,10 +1364,35 @@ document.querySelectorAll("[data-inp]").forEach(function(b){b.onclick=function()
 document.querySelectorAll(".tg").forEach(function(b){b.onclick=function(){state[b.dataset.k]=!state[b.dataset.k];ui()}});
 $("#gap").oninput=function(){state.gap=+this.value;ui()};
 $("#reset").onclick=async function(){
-  var ok=await askDlg({title:"Kembalikan pengaturan awal?",msg:"Warna, ukuran, bundaran, penunjuk, dan pengaturan lain kembali ke bawaan. Papan dan isinya tidak berubah.",buttons:[{t:"Batal",v:null,kind:"ghost"},{t:"Kembalikan",v:"y",kind:"danger"}]});
+  var ok=await askDlg({title:"Kembalikan pengaturan awal?",msg:"Warna, ukuran, ikon, penunjuk, dan pengaturan lain kembali ke bawaan. Papan dan isinya tidak berubah.",buttons:[{t:"Batal",v:null,kind:"ghost"},{t:"Kembalikan",v:"y",kind:"danger"}]});
   if(ok!=="y")return;
   var t=state.tool;Object.assign(state,JSON.parse(DEF));state.tool=t;ui();toast("Pengaturan dikembalikan ke awal");
 };
+
+/* ---------- ubah tinggi kotak menu ---------- */
+var mg=$("#menuGrip"),mgd=null;
+mg.addEventListener("pointerdown",function(e){
+  e.preventDefault();e.stopPropagation();
+  mg.setPointerCapture(e.pointerId);mg.classList.add("drag");
+  mgd={id:e.pointerId,y:e.clientY,h:menu.offsetHeight,moved:false,B:dock.classList.contains("B")};
+});
+mg.addEventListener("pointermove",function(e){
+  if(!mgd||e.pointerId!==mgd.id)return;
+  var dy=mgd.B?mgd.y-e.clientY:e.clientY-mgd.y;
+  if(!mgd.moved&&Math.abs(dy)<5)return;
+  mgd.moved=true;
+  var uim=parseFloat(menu.style.getPropertyValue("--uim"))||1;
+  var full=menu.scrollHeight,maxH=Math.min(full,(H-16)/uim),h=Math.max(120,Math.min(maxH,mgd.h+dy/uim));
+  state.menuH=h>=maxH-2?null:Math.round(h);
+  applyMenuH();fitMenu();
+});
+function mgEnd(e){
+  if(!mgd||e.pointerId!==mgd.id)return;
+  var tap=!mgd.moved&&e.type==="pointerup";mgd=null;mg.classList.remove("drag");
+  if(tap){state.menuH=state.menuH?null:150;applyMenuH();fitMenu()}   // ketuk: ringkas / lebarkan
+  save();
+}
+mg.addEventListener("pointerup",mgEnd);mg.addEventListener("pointercancel",mgEnd);
 
 /* ---------- buletan: buka-tutup menu & geser ---------- */
 function place(x,y){
@@ -1367,8 +1408,13 @@ function setOpen(){
   bub.classList.toggle("open",o);dock.classList.toggle("mopen",o);bub.setAttribute("aria-expanded",String(o));
   bub.setAttribute("aria-label",o?"Tutup alat tulis":"Buka alat tulis");
 }
-/* ---------- bundaran: opasitas & ukuran ---------- */
+/* ---------- ikon: opasitas & ukuran ---------- */
+function applyMenuH(){
+  if(state.menuH)menu.style.setProperty("--mh",state.menuH+"px");else menu.style.removeProperty("--mh");
+  menu.classList.toggle("capped",!!state.menuH);
+}
 function applyBubble(keepPos){
+  applyMenuH();
   dock.style.setProperty("--bo",state.bubOpa/100);dock.style.setProperty("--k",state.bubSize/100);dock.style.setProperty("--mo",state.menuOpa/100);
   $("#mOpa").value=state.menuOpa;$("#mOpaV").textContent=state.menuOpa+"%";
   $("#bOpa").value=state.bubOpa;$("#bOpaV").textContent=state.bubOpa+"%";
@@ -1386,7 +1432,7 @@ var pt=$("#pt"),pad=$("#pad"),padA=$("#padArea"),ptX=0,ptY=0,tX=0,tY=0,ptInit=fa
 function ptSvg(inner){return '<svg viewBox="0 0 48 48" aria-hidden="true">'+inner+'</svg>'}
 var PTS={
   panah:{hx:10/48,hy:5/48,svg:ptSvg('<path d="M10 5v33.5l8.2-7.5 5.6 12.5 6.4-2.9-5.6-12.4h10.9z" fill="currentColor" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>')},
-  jari:{hx:21.5/48,hy:3/48,svg:ptSvg('<defs><g id="ptHand"><rect x="17.5" y="3" width="8" height="26" rx="4"/><rect x="24" y="18" width="7.4" height="16" rx="3.7"/><rect x="30.4" y="20" width="7.4" height="14" rx="3.7"/><rect x="36.6" y="23" width="6.6" height="12" rx="3.3"/><path d="M13.5 29C12 26.6 8.4 27.6 8.9 30.6c.7 3.4 3.7 7.8 6.7 12L16.6 29z"/><path d="M13.2 25h30v11c0 5.500-4.200 9.500-9.700 9.500H24c-4.500 0-7.400-1.500-9.800-4.500z"/></g></defs><use href="#ptHand" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><use href="#ptHand" fill="currentColor"/><g stroke="#fff" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"><path d="M31 25v7"/><path d="M37.200 27v6"/></g>')},
+  jari:{hx:20.7/48,hy:3/48,svg:ptSvg('<defs><g id="ptHand"><rect x="16" y="3" width="9.4" height="22" rx="4.7"/><rect x="23.6" y="16" width="7.6" height="14" rx="3.8"/><rect x="30" y="17.5" width="7.4" height="13" rx="3.7"/><rect x="36.2" y="20" width="6.6" height="12" rx="3.3"/><path d="M12.5 21C10.5 18.8 6.8 20.4 7.6 23.6c1.2 3.9 4 7.9 7 11.4l3.900-9z"/><path d="M13 22h29.800v11.500c0 6-4.600 10.500-10.500 10.500H24.500c-4.700 0-8-1.700-10.400-5z"/></g></defs><g transform="rotate(-24 20.7 3)"><use href="#ptHand" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><use href="#ptHand" fill="currentColor"/><g stroke="#fff" stroke-opacity=".6" stroke-width="1.3" stroke-linecap="round" fill="none"><path d="M30.600 22v6"/><path d="M36.800 23.500v6"/><path d="M23.600 26.500c1.600 1 3.200 1 4.800 0"/></g></g>')},
   lingkaran:{hx:.5,hy:.5,svg:ptSvg('<circle cx="24" cy="24" r="16" fill="currentColor" fill-opacity=".2" stroke="#fff" stroke-width="8"/><circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="4"/>')},
   titik:{hx:.5,hy:.5,svg:ptSvg('<circle cx="24" cy="24" r="21" fill="currentColor" fill-opacity=".3"/><circle cx="24" cy="24" r="10" fill="currentColor" stroke="#fff" stroke-width="3.5"/>')},
   silang:{hx:.5,hy:.5,svg:ptSvg('<g fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="7"><circle cx="24" cy="24" r="9"/><path d="M24 3v12M24 33v12M3 24h12M33 24h12"/></g><g stroke="currentColor" stroke-width="3.5"><circle cx="24" cy="24" r="9"/><path d="M24 3v12M24 33v12M3 24h12M33 24h12"/></g></g>')}
@@ -1493,7 +1539,7 @@ var OPT={
   latar:["bgwarna","pola","jarak"],lain:["cBund","cMenu","cKotak","cGerak","cUmum","cCad","cApp","cDanger"],
   ptr:["pon","pshape","pcolor","psize","ppos"]
 };
-var OL={warna:"Warna",ukuran:"Ukuran",opasitas:"Opasitas",halus:"Halus",bentuk:"Bentuk",isi:"Isi",font:"Font",tsize:"Ukuran",twarna:"Warna",gaya:"Gaya",rata:"Rata",sorot:"Sorot",bgwarna:"Warna",pola:"Pola",jarak:"Jarak",cBund:"Bundaran",cMenu:"Menu",cKotak:"Kotak",cGerak:"Gerak",cUmum:"Umum",cCad:"Cadangan",cApp:"Aplikasi",cDanger:"Zona bahaya",uis:"Skala",ppos:"Posisi",ppad:"Kotak",mopa:"Opasitas",cadang:"Cadangan",psens:"Sensitivitas",psmooth:"Gerak halus",pmode:"Mode kotak",pon:"Aktif",pshape:"Bentuk",pcolor:"Warna",psize:"Ukuran",bopa:"Opasitas",bsize:"Ukuran",input:"Input",tampil:"Tampilan",app:"Aplikasi",danger:"Zona bahaya"};
+var OL={warna:"Warna",ukuran:"Ukuran",opasitas:"Opasitas",halus:"Halus",bentuk:"Bentuk",isi:"Isi",font:"Font",tsize:"Ukuran",twarna:"Warna",gaya:"Gaya",rata:"Rata",sorot:"Sorot",bgwarna:"Warna",pola:"Pola",jarak:"Jarak",cBund:"Ikon",cMenu:"Menu",cKotak:"Kotak",cGerak:"Gerak",cUmum:"Umum",cCad:"Cadangan",cApp:"Aplikasi",cDanger:"Zona bahaya",uis:"Skala",ppos:"Posisi",ppad:"Kotak",mopa:"Opasitas",cadang:"Cadangan",psens:"Sensitivitas",psmooth:"Gerak halus",pmode:"Mode kotak",pon:"Aktif",pshape:"Bentuk",pcolor:"Warna",psize:"Ukuran",bopa:"Opasitas",bsize:"Ukuran",input:"Input",tampil:"Tampilan",app:"Aplikasi",danger:"Zona bahaya"};
 var tray={ctx:null,pn:null};
 function dotH(c){return '<i class="cd" style="background:'+c+'"></i>'}
 function ov(k){
@@ -1534,8 +1580,8 @@ function ov(k){
     case "pshape":return '<svg class="ic"><use href="#i-p-'+state.ptrShape+'"/></svg>';
     case "pcolor":return dotH(state.ptrColor);
     case "psize":return state.ptrSize+"%";
-    case "bopa":return "bundaran "+state.bubOpa+"%";
-    case "bsize":return "bundaran "+state.bubSize+"%";
+    case "bopa":return "ikon "+state.bubOpa+"%";
+    case "bsize":return "ikon "+state.bubSize+"%";
     case "input":return state.stylus?"Pena":"Jari+pena";
     case "tampil":return (state.cursor?"Kursor":"")+(state.cursor&&state.anim?" · ":"")+(state.anim?"Anim":"")||"Mati";
     case "app":return typeof APPV!=="undefined"?"versi "+APPV:"";
@@ -1558,7 +1604,16 @@ function openPn(k){
   $("#obody").classList.toggle("has",!!k);
   dock.classList.toggle("bprev",k==="cBund"&&tray.ctx==="lain");
   fitMenu();
-  if(k)requestAnimationFrame(function(){$("#obody").scrollIntoView({block:"nearest",behavior:"smooth"})});
+  if(k)requestAnimationFrame(revealOpts);
+}
+// saat kotak menu diperkecil: gulirkan supaya opsi terlihat penuh dan tidak tertutup gagang
+function revealOpts(){
+  if(!menu.classList.contains("tray")||!menu.classList.contains("open"))return;
+  var o=$("#opts"),B=dock.classList.contains("B"),pad=36,top=o.offsetTop,bot=top+o.offsetHeight,ch=menu.clientHeight,st=menu.scrollTop,t=st;
+  var vb=st+ch-(B?0:pad);
+  if(bot>vb)t=st+(bot-vb)+4;
+  if(top<t+(B?pad:0))t=top-(B?pad:0)-4;
+  if(Math.abs(t-st)>1)menu.scrollTo({top:Math.max(0,t),behavior:"smooth"});
 }
 function showTray(ctx,pn){
   var keys=OPT[ctx],bar=$("#obar");
@@ -1571,6 +1626,7 @@ function showTray(ctx,pn){
   });
   menu.classList.add("tray");
   markTray();optVals();
+  requestAnimationFrame(revealOpts);
   openPn(keys.length===1?keys[0]:(pn||null));
 }
 function hideTray(){
@@ -1620,6 +1676,9 @@ function layoutOv(){
   }
   z.style.left=Math.max(m,Math.min(W-zw-m,zl))+"px";z.style.top=Math.max(m,Math.min(H-zh-m,zt))+"px";
 }
+$("#bBg").addEventListener("click",function(){
+  if(tray.ctx==="latar"&&menu.classList.contains("tray"))hideTray();else showTray("latar");
+});
 $("#bPtr").addEventListener("click",function(){
   if(tray.ctx==="ptr"&&menu.classList.contains("tray"))hideTray();else showTray("ptr","pon");
 });
@@ -1919,7 +1978,7 @@ $("#bkp").onclick=backupAll;
 $("#rst").onclick=function(){$("#restoreFile").click()};
 $("#restoreFile").onchange=function(){var f=this.files&&this.files[0];this.value="";if(f)restoreFrom(f)};
 
-/* ---------- ketuk layar 4x: bundaran menyusul ---------- */
+/* ---------- ketuk layar 4x: ikon menyusul ---------- */
 var qt={n:0,up:0,x:0,y:0,hi:0,hl:0,down:null};
 board.addEventListener("pointerdown",function(e){
   if(!state.quad)return;
@@ -1956,11 +2015,11 @@ function summon(x,y){
     if(state.padPos)state.padPos.x=state.padSide==="L"?0:1;
     layoutOv();save();
   }
-  toast(rolled?"Bundaran pindah ke sini. Redo untuk mengembalikan titik tadi.":"Bundaran pindah ke sini");
+  toast(rolled?"Ikon pindah ke sini. Redo untuk mengembalikan titik tadi.":"Ikon pindah ke sini");
 }
 
 /* ---------- mulai ---------- */
-var APPV="11";
+var APPV="13";
 $("#ver").textContent="Versi aplikasi: "+APPV+".";
 // buang "?u=..." dari alamat setelah pembaruan
 if(/^\?u=/.test(location.search)&&history.replaceState)history.replaceState(null,"",location.pathname+location.hash);
