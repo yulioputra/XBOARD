@@ -1,6 +1,6 @@
 // Service worker: membuat X BOARD bisa dibuka tanpa internet.
 // Setiap kali kamu mengubah file, naikkan angka versi ini (v3 -> v4) supaya pengguna mendapat pembaruan.
-const CACHE = "xboard-v6";
+const CACHE = "xboard-v9";
 const FILES = ["./", "./index.html", "./manifest.json",
   "./icons/logo.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png",
   "./icons/apple-touch-icon.png", "./icons/favicon-32.png", "./icons/favicon-48.png"];
@@ -15,9 +15,9 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
-  // Halaman utama: coba internet dulu supaya pembaruan langsung terpakai, cadangan dari cache.
+  // Halaman utama: selalu ambil yang terbaru dari server (lewati cache browser), cadangan dari cache kalau offline.
   if (e.request.mode === "navigate") {
-    e.respondWith(fetch(e.request).then(res => {
+    e.respondWith(fetch(e.request.url, { cache: "no-store" }).then(res => {
       if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); }
       return res;
     }).catch(() => caches.match("./index.html")));
