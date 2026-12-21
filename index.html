@@ -305,8 +305,6 @@ input[type=range]:disabled{opacity:.4}
 @media (min-width:1400px){.hd summary{font-size:19px;padding:16px 18px}.hd .hb{font-size:17px}}
 
 /* ===== tata letak v2: menu tinggi di layar besar, skala tampilan, kotak bebas posisi ===== */
-#menu.tall{grid-template-columns:repeat(5,62px)}
-#menu.tall .two{grid-template-columns:1fr}
 #dock.R #menu{direction:rtl}
 .mb,#opts{direction:ltr}
 #zoom,#pad{right:auto;bottom:auto;left:0;top:0;transform-origin:0 0;transform:scale(var(--ps,1));
@@ -339,23 +337,37 @@ body.padmove #pad,body.padmove #zoom{transition:none}
 .cr .lb,.pn .cr .lb{margin:0 0 3px!important}
 .cr+.cr{margin-top:12px}
 .pn.mc .sub{margin-top:10px}
-#menu:not(.tall) .pn.mc.show{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px}
-#menu:not(.tall) .pn.mc.show>.sub,#menu:not(.tall) .pn.mc.show>.wide,#menu:not(.tall) .pn.mc.show>.row{grid-column:1/-1}
-#menu:not(.tall) .pn.mc.show>.cr+.cr{margin-top:0}
 
-/* ===== kotak menu bisa dikecilkan: tarik garis di tepi menu, isinya bisa digeser ===== */
-#menu{max-height:min(var(--mh,99999px),calc((100dvh - 16px)/var(--uim,1)));scrollbar-width:thin;scrollbar-color:rgba(12,36,97,.28) transparent}
-#menu::-webkit-scrollbar{width:6px}#menu::-webkit-scrollbar-thumb{background:rgba(12,36,97,.28);border-radius:3px}
-#menu{scroll-padding-bottom:36px}
-#dock.B #menu{scroll-padding-top:36px;scroll-padding-bottom:0}
-#menuGrip{grid-column:1/-1;order:100;position:sticky;bottom:0;margin:6px -8px -8px;padding:0;height:28px;display:grid;place-items:center;z-index:3;
-  background:linear-gradient(to top,rgba(251,250,246,var(--mo,1)) 60%,rgba(251,250,246,0));touch-action:none;cursor:ns-resize;border-radius:0 0 18px 18px}
-#menuGrip i{display:block;width:48px;height:5px;border-radius:3px;background:rgba(12,36,97,.34);transition:background-color .2s,width .2s,transform .2s}
-#menuGrip:hover i{background:rgba(12,36,97,.6)}
-#menuGrip.drag i{background:var(--deep);width:64px;transform:scaleY(1.2)}
-#menu.capped #menuGrip{box-shadow:0 -8px 10px -8px rgba(0,0,0,.25)}
-#dock.B #menuGrip{order:-1;bottom:auto;top:0;margin:-8px -8px 6px;border-radius:18px 18px 0 0;background:linear-gradient(to bottom,rgba(251,250,246,var(--mo,1)) 60%,rgba(251,250,246,0))}
-#dock.B #menu.capped #menuGrip{box-shadow:0 8px 10px -8px rgba(0,0,0,.25)}
+
+/* ===== kotak menu v3: ukuran bebas (tarik pojok), tombol menyesuaikan bentuk kotak ===== */
+#menu{display:flex;flex-direction:column;grid-template-columns:none;gap:0;padding:0;overflow:hidden;box-sizing:border-box;
+  width:var(--mw,auto);height:var(--mh,auto);max-width:var(--mavail,none);
+  max-height:calc((100vh - 16px)/var(--uim,1));max-height:calc((100dvh - 16px)/var(--uim,1))}
+#mscroll{position:relative;flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;padding:8px 8px 34px;overscroll-behavior:contain;scroll-padding-bottom:40px;
+  scrollbar-width:thin;scrollbar-color:rgba(12,36,97,.28) transparent}
+#mscroll::-webkit-scrollbar,#mgw::-webkit-scrollbar{width:6px;height:6px}
+#mscroll::-webkit-scrollbar-thumb,#mgw::-webkit-scrollbar-thumb{background:rgba(12,36,97,.28);border-radius:3px}
+#dock.B #mscroll{padding:34px 8px 8px;scroll-padding-top:40px;scroll-padding-bottom:0}
+#mgw{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:rgba(12,36,97,.28) transparent}
+#mgrid{display:grid;grid-template-columns:repeat(10,62px);gap:2px;width:max-content;justify-content:start}
+@media (max-width:760px){#mgrid{grid-template-columns:repeat(10,52px)}}
+@media (max-width:690px){#mgrid{grid-template-columns:repeat(10,48px)}}
+#menu.tall #mgrid{grid-template-columns:repeat(5,62px)}
+#opts{container:opts/inline-size}
+@container opts (min-width:500px){
+  .pn.mc.show{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px}
+  .pn.mc.show>.sub,.pn.mc.show>.wide,.pn.mc.show>.row{grid-column:1/-1}
+  .pn.mc.show>.cr+.cr{margin-top:0}
+}
+@container opts (max-width:430px){.two{grid-template-columns:1fr}}
+#menuCorner{position:absolute;right:3px;bottom:3px;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;color:rgba(12,36,97,.5);background:transparent;touch-action:none;cursor:nwse-resize;z-index:4;transition:background-color .2s,color .2s}
+#menuCorner .ic{width:20px;height:20px}
+#menuCorner:hover,#menuCorner.drag{background:rgba(12,36,97,.1);color:var(--deep)}
+#dock.R #menuCorner{right:auto;left:3px;cursor:nesw-resize}
+#dock.R #menuCorner .ic{transform:scaleX(-1)}
+#dock.B #menuCorner{bottom:auto;top:3px;cursor:nesw-resize}
+#dock.B #menuCorner .ic{transform:scaleY(-1)}
+#dock.R.B #menuCorner{cursor:nwse-resize}
 </style>
 </head>
 <body>
@@ -404,6 +416,7 @@ body.padmove #pad,body.padmove #zoom{transition:none}
   <symbol id="i-c-kotak" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9.5h18"/><path d="M8 15h8" opacity=".6"/></symbol>
   <symbol id="i-c-app" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
   <symbol id="i-c-warn" viewBox="0 0 24 24"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5M12 17.8h.01"/></symbol>
+  <symbol id="i-corner" viewBox="0 0 24 24"><path d="M21 11 11 21M21 4 4 21"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
 </defs></svg>
 <div id="board"><div id="imgs"></div><canvas id="main"></canvas><canvas id="live"></canvas><div id="txts"></div></div>
@@ -411,7 +424,7 @@ body.padmove #pad,body.padmove #zoom{transition:none}
 <input type="file" id="file" accept="image/*" multiple hidden>
 
 <div id="dock">
-  <div id="menu">
+  <div id="menu"><div id="mscroll"><div id="mgw"><div id="mgrid">
     <button class="mb on" data-q="pensil"><svg class="ic"><use href="#i-pencil"/></svg>Pensil</button>
     <button class="mb" data-q="spidol"><svg class="ic"><use href="#i-pen"/></svg>Spidol</button>
     <button class="mb" data-q="stabilo"><svg class="ic"><use href="#i-hl"/></svg>Stabilo</button>
@@ -432,6 +445,7 @@ body.padmove #pad,body.padmove #zoom{transition:none}
     <button class="mb" id="bHelp"><svg class="ic"><use href="#i-help"/></svg>Bantuan</button>
     <button class="mb" id="bFull"><svg class="ic"><use href="#i-full"/></svg>Layar penuh</button>
 
+    </div></div>
     <div id="opts">
       <div id="obar"></div>
       <div id="obody">
@@ -507,11 +521,12 @@ body.padmove #pad,body.padmove #zoom{transition:none}
         <div class="pn mc" data-pn="cMenu">
           <div class="cr"><p class="lb">Opasitas</p><div class="sl"><input type="range" id="mOpa" min="35" max="100" value="100" aria-label="Opasitas menu"><span class="val" id="mOpaV">100%</span></div></div>
           <div class="cr"><p class="lb">Ukuran</p><div class="sl"><input type="range" id="uiS" min="60" max="200" step="5" value="100" aria-label="Ukuran menu"><span class="val" id="uiSV">100%</span></div></div>
-          <p class="sub">Menu ini ikut berubah saat digeser. Opasitas rendah membuat papan di belakang menu kelihatan. Tulisan di menu tetap jelas.</p>
+          <p class="sub">Menu ini ikut berubah saat digeser. Opasitas rendah membuat papan di belakang menu kelihatan. Untuk mengubah bentuk kotak menu, tarik tombol diagonal di pojoknya.</p>
+          <div class="cr wide"><div class="row"><button class="chip" id="menuAuto">Ukuran menu otomatis</button></div></div>
         </div>
         <div class="pn mc" data-pn="cKotak">
-          <div class="cr"><p class="lb">Opasitas</p><div class="sl"><input type="range" id="padO" min="30" max="100" value="100" aria-label="Opasitas kotak penunjuk"><span class="val" id="padOV">100%</span></div></div>
-          <div class="cr"><p class="lb">Ukuran</p><div class="sl"><input type="range" id="padK" min="50" max="200" step="5" value="100" aria-label="Ukuran kotak penunjuk"><span class="val" id="padKV">100%</span></div></div>
+          <div class="cr"><p class="lb">Opasitas</p><div class="sl"><input type="range" id="padO" min="10" max="100" value="100" aria-label="Opasitas kotak penunjuk"><span class="val" id="padOV">100%</span></div></div>
+          <div class="cr"><p class="lb">Ukuran</p><div class="sl"><input type="range" id="padK" min="30" max="200" step="5" value="100" aria-label="Ukuran kotak penunjuk"><span class="val" id="padKV">100%</span></div></div>
           <div class="cr wide"><p class="lb">Mode kotak</p><div class="row">
             <button class="chip on" data-pmode="geser">Geser (touchpad)</button>
             <button class="chip" data-pmode="mini">Miniatur layar</button>
@@ -555,7 +570,8 @@ body.padmove #pad,body.padmove #zoom{transition:none}
         </div>
       </div>
     </div>
-    <button id="menuGrip" data-keep aria-label="Tarik untuk mengubah tinggi menu. Ketuk untuk meringkas atau melebarkan" title="Tarik untuk mengubah tinggi menu"><i></i></button>
+    </div>
+    <button id="menuCorner" data-keep aria-label="Tarik untuk mengubah ukuran menu. Ketuk untuk ukuran otomatis" title="Tarik untuk mengubah ukuran menu"><svg class="ic"><use href="#i-corner"/></svg></button>
   </div>
   <button id="bubble" aria-label="Buka alat tulis" aria-expanded="false">
     <img class="logo" src="icons/logo.png" alt="" draggable="false">
@@ -613,7 +629,7 @@ body.padmove #pad,body.padmove #zoom{transition:none}
 <ul><li><b>Ketuk</b> ikon: buka atau tutup menu.</li>
 <li><b>Tahan lalu geser</b>: pindahkan ikon ke mana saja. Posisinya diingat.</li>
 <li><b>Ketuk layar 4× cepat</b> di mana saja: ikon otomatis meluncur ke titik itu, dan kotak penunjuk serta tombol zoom ikut pindah ke sisi yang sama. Cocok di layar besar supaya tidak perlu berjalan ke ujung layar. Kalau ada titik yang ikut tergambar, titik itu dihapus otomatis (Redo mengembalikannya). Bisa dimatikan di Pengaturan → Tampilan.</li>
-<li><b>Mengecilkan kotak menu:</b> tarik garis kecil di tepi menu (bawah, atau atas kalau ikon ada di bagian bawah layar). Isi yang tidak muat bisa digeser ke atas dan bawah. Ketuk garis itu sekali untuk meringkas, ketuk lagi untuk melebarkan.</li>
+<li><b>Mengubah ukuran kotak menu:</b> tarik tombol diagonal di pojok kotak menu (pojok yang jauh dari ikon). Kalau dipersempit, tombol turun ke bawah dan isinya digeser ke atas-bawah. Kalau dipanjangkan ke samping dan dipendekkan, tombol berjajar mendatar dan digeser ke samping. Ketuk tombol pojok itu untuk kembali ke ukuran otomatis (ada juga di Pengaturan → Menu).</li>
 <li>Di layar besar menu dibuat sempit dan tinggi supaya semua tombol dekat ikon, dengan alat yang paling sering dipakai di bagian paling dekat. Di HP menu melebar karena layarnya pendek.</li>
 <li>Opasitas dan ukuran ikon, menu, dan kotak penunjuk diatur di <b>Pengaturan</b>.</li></ul></div></details>
 
@@ -663,7 +679,7 @@ body.padmove #pad,body.padmove #zoom{transition:none}
 <details class="hd"><summary>12. Pengaturan</summary><div class="hb">
 <p>Ketuk <b>Pengaturan</b>, lalu pilih kelompok yang mau diatur. Semua yang diatur langsung terlihat hasilnya.</p>
 <ul><li><b>Ikon</b>: opasitas (samar saat menu tertutup, ada contoh langsung) dan ukuran.</li>
-<li><b>Menu</b>: opasitas (tembus pandang) dan ukuran menu.</li>
+<li><b>Menu</b>: opasitas (tembus pandang), ukuran, dan tombol ukuran otomatis.</li>
 <li><b>Kotak</b>: opasitas, ukuran (juga untuk tombol zoom), dan mode kotak (Geser seperti touchpad, atau Miniatur layar).</li>
 <li><b>Gerak</b>: sensitivitas dan gerak halus penunjuk.</li>
 <li><b>Umum</b>: input (jari dan pena, atau hanya pena), kursor lingkaran, animasi, ketuk 4× panggil ikon, serta kotak dan zoom ikut ikon.</li>
@@ -724,7 +740,7 @@ var NAMA={pensil:"Pensil",spidol:"Spidol",stabilo:"Stabilo",bentuk:"Bentuk",teks
 var SN={garis:"Garis",panah:"Panah",persegi:"Persegi",lingkaran:"Lingkaran",segitiga:"Segitiga",belah:"Belah ketupat",pentagon:"Segi lima",bintang:"Bintang"};
 var IKON={pensil:"i-pencil",spidol:"i-pen",stabilo:"i-hl",bentuk:"i-shapes",teks:"i-type",pilih:"i-pointer",hapus:"i-eraser",geser:"i-hand"};
 var PEN=["pensil","spidol","stabilo","bentuk","hapus"];
-var state={tool:"pensil",color:"#1b1b1b",bg:"#ffffff",pattern:"kosong",gap:32,smooth:30,shape:"persegi",fill:false,stylus:false,cursor:true,anim:true,bubOpa:100,bubSize:100,ptrOn:false,ptrShape:"panah",ptrColor:"#d7263d",ptrSize:100,ptrSens:100,ptrSmooth:50,ptrMode:(innerWidth>=1400?"mini":"geser"),padSide:"R",menuOpa:100,padK:100,padOpa:100,quad:true,uiScale:(innerWidth>=1400?120:100),menuH:null,padPos:null,padFollow:true,tx:{font:"sans",size:32,color:"#1b1b1b",b:false,i:false,u:false,al:"left",bgm:"none"},
+var state={tool:"pensil",color:"#1b1b1b",bg:"#ffffff",pattern:"kosong",gap:32,smooth:30,shape:"persegi",fill:false,stylus:false,cursor:true,anim:true,bubOpa:100,bubSize:100,ptrOn:false,ptrShape:"panah",ptrColor:"#d7263d",ptrSize:100,ptrSens:100,ptrSmooth:50,ptrMode:(innerWidth>=1400?"mini":"geser"),padSide:"R",menuOpa:100,padK:100,padOpa:100,quad:true,uiScale:(innerWidth>=1400?120:100),menuW:null,menuH:null,padPos:null,padFollow:true,tx:{font:"sans",size:32,color:"#1b1b1b",b:false,i:false,u:false,al:"left",bgm:"none"},
   cfg:{pensil:{size:3,opa:100},spidol:{size:8,opa:100},stabilo:{size:26,opa:40},bentuk:{size:4,opa:100},pilih:{size:4,opa:100},teks:{size:4,opa:100},hapus:{size:30,opa:100},geser:{size:4,opa:100}}};
 var DEF=JSON.stringify(state);
 var strokes=[],cur=null;
@@ -1342,7 +1358,7 @@ document.querySelectorAll("[data-bgm]").forEach(function(b){b.onclick=function()
 /* ---------- pengaturan tersimpan ---------- */
 var KEY="papanCfg";
 function save(){try{localStorage.setItem(KEY,JSON.stringify({color:state.color,bg:state.bg,pattern:state.pattern,gap:state.gap,smooth:state.smooth,
-  shape:state.shape,fill:state.fill,tx:state.tx,stylus:state.stylus,cursor:state.cursor,anim:state.anim,bubOpa:state.bubOpa,bubSize:state.bubSize,ptrShape:state.ptrShape,ptrColor:state.ptrColor,ptrSize:state.ptrSize,ptrSens:state.ptrSens,ptrSmooth:state.ptrSmooth,ptrMode:state.ptrMode,padSide:state.padSide,menuOpa:state.menuOpa,padK:state.padK,padOpa:state.padOpa,quad:state.quad,uiScale:state.uiScale,menuH:state.menuH,padPos:state.padPos,padFollow:state.padFollow,cfg:state.cfg}))}catch(_){}}
+  shape:state.shape,fill:state.fill,tx:state.tx,stylus:state.stylus,cursor:state.cursor,anim:state.anim,bubOpa:state.bubOpa,bubSize:state.bubSize,ptrShape:state.ptrShape,ptrColor:state.ptrColor,ptrSize:state.ptrSize,ptrSens:state.ptrSens,ptrSmooth:state.ptrSmooth,ptrMode:state.ptrMode,padSide:state.padSide,menuOpa:state.menuOpa,padK:state.padK,padOpa:state.padOpa,quad:state.quad,uiScale:state.uiScale,menuW:state.menuW,menuH:state.menuH,padPos:state.padPos,padFollow:state.padFollow,cfg:state.cfg}))}catch(_){}}
 function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(!d)return;
   for(var k in d)if(k!=="cfg"&&k in state)state[k]=d[k];
   if(d.cfg)for(var t in d.cfg)if(state.cfg[t])state.cfg[t]=d.cfg[t];
@@ -1369,30 +1385,32 @@ $("#reset").onclick=async function(){
   var t=state.tool;Object.assign(state,JSON.parse(DEF));state.tool=t;ui();toast("Pengaturan dikembalikan ke awal");
 };
 
-/* ---------- ubah tinggi kotak menu ---------- */
-var mg=$("#menuGrip"),mgd=null;
-mg.addEventListener("pointerdown",function(e){
+/* ---------- ubah ukuran kotak menu: tarik pojok ---------- */
+var mc=$("#menuCorner"),mcd=null;
+mc.addEventListener("pointerdown",function(e){
   e.preventDefault();e.stopPropagation();
-  mg.setPointerCapture(e.pointerId);mg.classList.add("drag");
-  mgd={id:e.pointerId,y:e.clientY,h:menu.offsetHeight,moved:false,B:dock.classList.contains("B")};
+  mc.setPointerCapture(e.pointerId);mc.classList.add("drag");
+  mcd={id:e.pointerId,x:e.clientX,y:e.clientY,w:menu.offsetWidth,h:menu.offsetHeight,R:dock.classList.contains("R"),B:dock.classList.contains("B"),moved:false};
 });
-mg.addEventListener("pointermove",function(e){
-  if(!mgd||e.pointerId!==mgd.id)return;
-  var dy=mgd.B?mgd.y-e.clientY:e.clientY-mgd.y;
-  if(!mgd.moved&&Math.abs(dy)<5)return;
-  mgd.moved=true;
-  var uim=parseFloat(menu.style.getPropertyValue("--uim"))||1;
-  var full=menu.scrollHeight,maxH=Math.min(full,(H-16)/uim),h=Math.max(120,Math.min(maxH,mgd.h+dy/uim));
-  state.menuH=h>=maxH-2?null:Math.round(h);
-  applyMenuH();fitMenu();
+mc.addEventListener("pointermove",function(e){
+  if(!mcd||e.pointerId!==mcd.id)return;
+  var dx=mcd.R?mcd.x-e.clientX:e.clientX-mcd.x,dy=mcd.B?mcd.y-e.clientY:e.clientY-mcd.y;
+  if(!mcd.moved&&Math.abs(dx)+Math.abs(dy)<6)return;
+  mcd.moved=true;
+  var u=US(),r=dock.getBoundingClientRect(),avail=((mcd.R?r.left:W-r.right)-18)/u,maxH=(H-16)/u;
+  state.menuW=Math.round(Math.max(110,Math.min(avail,mcd.w+dx/u)));
+  state.menuH=Math.round(Math.max(96,Math.min(maxH,mcd.h+dy/u)));
+  applyMenuSize();fitMenu();
 });
-function mgEnd(e){
-  if(!mgd||e.pointerId!==mgd.id)return;
-  var tap=!mgd.moved&&e.type==="pointerup";mgd=null;mg.classList.remove("drag");
-  if(tap){state.menuH=state.menuH?null:150;applyMenuH();fitMenu()}   // ketuk: ringkas / lebarkan
+function mcEnd(e){
+  if(!mcd||e.pointerId!==mcd.id)return;
+  var tap=!mcd.moved&&e.type==="pointerup";mcd=null;mc.classList.remove("drag");
+  if(tap&&(state.menuW||state.menuH))autoMenu();
   save();
 }
-mg.addEventListener("pointerup",mgEnd);mg.addEventListener("pointercancel",mgEnd);
+function autoMenu(){state.menuW=null;state.menuH=null;applyMenuSize();fitMenu();save();toast("Ukuran menu: otomatis")}
+mc.addEventListener("pointerup",mcEnd);mc.addEventListener("pointercancel",mcEnd);
+$("#menuAuto").onclick=autoMenu;
 
 /* ---------- buletan: buka-tutup menu & geser ---------- */
 function place(x,y){
@@ -1409,12 +1427,13 @@ function setOpen(){
   bub.setAttribute("aria-label",o?"Tutup alat tulis":"Buka alat tulis");
 }
 /* ---------- ikon: opasitas & ukuran ---------- */
-function applyMenuH(){
+function applyMenuSize(){
+  if(state.menuW)menu.style.setProperty("--mw",state.menuW+"px");else menu.style.removeProperty("--mw");
   if(state.menuH)menu.style.setProperty("--mh",state.menuH+"px");else menu.style.removeProperty("--mh");
-  menu.classList.toggle("capped",!!state.menuH);
+  menu.classList.toggle("custom",!!(state.menuW||state.menuH));
 }
 function applyBubble(keepPos){
-  applyMenuH();
+  applyMenuSize();
   dock.style.setProperty("--bo",state.bubOpa/100);dock.style.setProperty("--k",state.bubSize/100);dock.style.setProperty("--mo",state.menuOpa/100);
   $("#mOpa").value=state.menuOpa;$("#mOpaV").textContent=state.menuOpa+"%";
   $("#bOpa").value=state.bubOpa;$("#bOpaV").textContent=state.bubOpa+"%";
@@ -1432,8 +1451,8 @@ var pt=$("#pt"),pad=$("#pad"),padA=$("#padArea"),ptX=0,ptY=0,tX=0,tY=0,ptInit=fa
 function ptSvg(inner){return '<svg viewBox="0 0 48 48" aria-hidden="true">'+inner+'</svg>'}
 var PTS={
   panah:{hx:10/48,hy:5/48,svg:ptSvg('<path d="M10 5v33.5l8.2-7.5 5.6 12.5 6.4-2.9-5.6-12.4h10.9z" fill="currentColor" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>')},
-  jari:{hx:20.7/48,hy:3/48,svg:ptSvg('<defs><g id="ptHand"><rect x="16" y="3" width="9.4" height="22" rx="4.7"/><rect x="23.6" y="16" width="7.6" height="14" rx="3.8"/><rect x="30" y="17.5" width="7.4" height="13" rx="3.7"/><rect x="36.2" y="20" width="6.6" height="12" rx="3.3"/><path d="M12.5 21C10.5 18.8 6.8 20.4 7.6 23.6c1.2 3.9 4 7.9 7 11.4l3.900-9z"/><path d="M13 22h29.800v11.500c0 6-4.600 10.500-10.500 10.500H24.500c-4.700 0-8-1.700-10.400-5z"/></g></defs><g transform="rotate(-24 20.7 3)"><use href="#ptHand" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><use href="#ptHand" fill="currentColor"/><g stroke="#fff" stroke-opacity=".6" stroke-width="1.3" stroke-linecap="round" fill="none"><path d="M30.600 22v6"/><path d="M36.800 23.500v6"/><path d="M23.600 26.500c1.600 1 3.200 1 4.800 0"/></g></g>')},
-  lingkaran:{hx:.5,hy:.5,svg:ptSvg('<circle cx="24" cy="24" r="16" fill="currentColor" fill-opacity=".2" stroke="#fff" stroke-width="8"/><circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="4"/>')},
+  jari:{hx:19/48,hy:2.4/48,svg:ptSvg('<defs><path id="ptHand" d="M15 7a4 4 0 0 1 8 0V20a3.500 3.500 0 0 1 7 0v1a3.500 3.500 0 0 1 7 0v1a3.200 3.200 0 0 1 6.400 0V31c0 7-5.400 13-12.400 13H22c-4 0-7-1.800-9.500-5.200L7.400 32c-1.200-1.800-.6-4.200 1.200-5 1.700-.8 3.600-.2 4.600 1.200L15 30.500Z"/></defs><use href="#ptHand" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><use href="#ptHand" fill="#fff" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"/><g fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M23 21v6M30 23v5M37 24v4"/></g>')},
+  lingkaran:{hx:.5,hy:.5,svg:ptSvg('<circle cx="24" cy="24" r="16" fill="none" stroke="#fff" stroke-width="8"/><circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="4"/>')},
   titik:{hx:.5,hy:.5,svg:ptSvg('<circle cx="24" cy="24" r="21" fill="currentColor" fill-opacity=".3"/><circle cx="24" cy="24" r="10" fill="currentColor" stroke="#fff" stroke-width="3.5"/>')},
   silang:{hx:.5,hy:.5,svg:ptSvg('<g fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="7"><circle cx="24" cy="24" r="9"/><path d="M24 3v12M24 33v12M3 24h12M33 24h12"/></g><g stroke="currentColor" stroke-width="3.5"><circle cx="24" cy="24" r="9"/><path d="M24 3v12M24 33v12M3 24h12M33 24h12"/></g></g>')}
 };
@@ -1609,11 +1628,11 @@ function openPn(k){
 // saat kotak menu diperkecil: gulirkan supaya opsi terlihat penuh dan tidak tertutup gagang
 function revealOpts(){
   if(!menu.classList.contains("tray")||!menu.classList.contains("open"))return;
-  var o=$("#opts"),B=dock.classList.contains("B"),pad=36,top=o.offsetTop,bot=top+o.offsetHeight,ch=menu.clientHeight,st=menu.scrollTop,t=st;
+  var ms=$("#mscroll"),o=$("#opts"),B=dock.classList.contains("B"),pad=40,top=o.offsetTop,bot=top+o.offsetHeight,ch=ms.clientHeight,st=ms.scrollTop,t=st;
   var vb=st+ch-(B?0:pad);
   if(bot>vb)t=st+(bot-vb)+4;
   if(top<t+(B?pad:0))t=top-(B?pad:0)-4;
-  if(Math.abs(t-st)>1)menu.scrollTo({top:Math.max(0,t),behavior:"smooth"});
+  if(Math.abs(t-st)>1)ms.scrollTo({top:Math.max(0,t),behavior:"smooth"});
 }
 function showTray(ctx,pn){
   var keys=OPT[ctx],bar=$("#obar");
@@ -1635,7 +1654,7 @@ function hideTray(){
 }
 // menu diskalakan (--uim) dan digeser supaya tetap utuh di layar
 function US(){return Math.max(.5,Math.min(2.2,(state.uiScale||100)/100))}
-function PS(){return Math.max(.4,Math.min(2.6,(W>=1400?1.2:1)*(state.padK||100)/100))}
+function PS(){return Math.max(.2,Math.min(2.6,(W>=1400?1.2:1)*(state.padK||100)/100))}
 var MENU_TALL=["[data-q=pensil]","[data-q=spidol]","[data-q=stabilo]","[data-q=hapus]","#bUndo","[data-q=teks]","[data-q=bentuk]","[data-q=pilih]","[data-q=geser]","#bRedo","#bPtr","#bImg","#bBoards","#bBg","#bClear","#bSave","#bMore","#bHelp","#bFull"];
 function applyUi(){
   var tall=H>=640&&W>=700;
@@ -1648,12 +1667,29 @@ function applyUi(){
   $("#uiS").value=state.uiScale;$("#uiSV").textContent=state.uiScale+"%";
   fitMenu();layoutOv();
 }
+// susunan tombol mengikuti bentuk kotak: sempit -> turun ke bawah (geser vertikal); panjang & pendek -> mendatar (geser ke samping)
+function layoutGrid(){
+  var g=$("#mgrid"),custom=!!(state.menuW||state.menuH);
+  g.style.gridTemplateColumns="";g.style.gridTemplateRows="";g.style.gridAutoFlow="";g.style.gridAutoColumns="";
+  if(!custom)return;
+  var b=g.querySelector(".mb"),cw=b.offsetWidth||62,rh=b.offsetHeight||60,gp=2,pw=16,pv=42,tall=menu.classList.contains("tall"),N=g.children.length;
+  var boxW=state.menuW||((tall?5:10)*(cw+gp)+pw),boxH=state.menuH||0;
+  var cols=Math.max(1,Math.floor((boxW-pw+gp+3)/(cw+gp)));
+  var rowsFit=boxH?Math.max(1,Math.floor((boxH-pv+gp+4)/(rh+gp))):99;
+  if(rowsFit>=Math.ceil(N/cols)){g.style.gridTemplateColumns="repeat("+cols+","+cw+"px)";return}   // semua muat: susunan baris biasa
+  if(boxW>((tall?5:10)*(cw+gp)+pw)*1.05){   // lebih panjang dari bawaan dan tidak muat: berjajar mendatar, geser ke samping
+    g.style.gridAutoFlow="column";g.style.gridTemplateColumns="none";g.style.gridTemplateRows="repeat("+rowsFit+",auto)";g.style.gridAutoColumns=cw+"px";
+  }else g.style.gridTemplateColumns="repeat("+cols+","+cw+"px)";   // sempit: turun ke bawah, geser vertikal
+}
 function fitMenu(){
   menu.style.top="";menu.style.bottom="";
-  var u=US(),r=dock.getBoundingClientRect(),R=dock.classList.contains("R"),Bk=dock.classList.contains("B");
-  var mw=menu.offsetWidth||1,avail=(R?r.left:W-r.right)-18;
-  var uim=Math.max(.5,Math.min(u,avail/mw));
+  var u=US(),r=dock.getBoundingClientRect(),R=dock.classList.contains("R"),Bk=dock.classList.contains("B"),custom=!!(state.menuW||state.menuH);
+  var avail=(R?r.left:W-r.right)-18;
+  menu.style.setProperty("--mavail",Math.max(120,avail/u)+"px");
+  var uim=u;
+  if(!custom){var mw=menu.offsetWidth||1;uim=Math.max(.5,Math.min(u,avail/mw))}
   menu.style.setProperty("--uim",uim);
+  layoutGrid();
   if(!menu.classList.contains("open"))return;
   var h0=menu.offsetHeight,hv=h0*uim;
   var vt0=Bk?r.bottom-hv:r.top,nt=Math.max(8,Math.min(H-8-hv,vt0));
@@ -2019,7 +2055,7 @@ function summon(x,y){
 }
 
 /* ---------- mulai ---------- */
-var APPV="13";
+var APPV="14";
 $("#ver").textContent="Versi aplikasi: "+APPV+".";
 // buang "?u=..." dari alamat setelah pembaruan
 if(/^\?u=/.test(location.search)&&history.replaceState)history.replaceState(null,"",location.pathname+location.hash);
